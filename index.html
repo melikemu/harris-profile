@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harris Profile — Figma Plugin</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    background: #f4f4f4;
+    color: #111;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 80px 32px 120px;
+  }
+
+  /* Hero */
+  .hero {
+    min-height: auto;
+    padding: 80px 0 72px;
+    border-bottom: 1px solid #d0d0d0;
+    margin-bottom: 72px;
+  }
+
+  .label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #777;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: #111;
+    margin-bottom: 20px;
+  }
+
+  .hero-desc {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: #444;
+    max-width: 560px;
+  }
+
+  .meta {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    margin-top: 36px;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .meta-key {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #999;
+  }
+
+  .meta-val {
+    font-size: 13px;
+    font-weight: 500;
+    color: #222;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 64px;
+  }
+
+  h2 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #999;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  p {
+    font-size: 15px;
+    line-height: 1.75;
+    color: #222;
+    margin-bottom: 16px;
+  }
+
+  p:last-child { margin-bottom: 0; }
+
+  /* Statement block */
+  .statement {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: #111;
+    border-left: 3px solid #111;
+    padding-left: 20px;
+    margin: 32px 0;
+  }
+
+  /* Flow */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin: 28px 0;
+    row-gap: 12px;
+  }
+
+  .flow-node {
+    background: #fff;
+    border: 1px solid #d0d0d0;
+    padding: 10px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #111;
+  }
+
+  .flow-arrow {
+    font-size: 14px;
+    color: #aaa;
+    padding: 0 8px;
+  }
+
+  /* Layers */
+  .layers {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 28px 0;
+  }
+
+  .layer {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+  }
+
+  .layer-name {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #111;
+    min-width: 100px;
+    flex-shrink: 0;
+  }
+
+  .layer-desc {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.5;
+  }
+
+  /* Scenarios */
+  .scenarios {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 28px 0;
+  }
+
+  .scenario {
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+  }
+
+  .scenario-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #111;
+    margin-bottom: 6px;
+  }
+
+  .scenario-desc {
+    font-size: 14px;
+    color: #555;
+    line-height: 1.55;
+  }
+
+  /* Decisions table */
+  .decisions {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 28px 0;
+    font-size: 14px;
+  }
+
+  .decisions th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #999;
+    padding: 10px 16px;
+    border-bottom: 1px solid #d0d0d0;
+    background: #ebebeb;
+  }
+
+  .decisions td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e8e8e8;
+    color: #222;
+    line-height: 1.55;
+    background: #fff;
+    vertical-align: top;
+  }
+
+  .decisions td:first-child {
+    font-weight: 600;
+    color: #111;
+    width: 40%;
+  }
+
+  /* Contributions */
+  .contrib-list {
+    list-style: none;
+    margin: 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .contrib-list li {
+    font-size: 14px;
+    color: #222;
+    line-height: 1.55;
+    padding: 12px 16px;
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .contrib-list li::before {
+    content: '—';
+    color: #aaa;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  /* Tags */
+  .tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+
+  .tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #555;
+    border: 1px solid #ccc;
+    padding: 5px 10px;
+    background: #fff;
+  }
+
+  /* Closing */
+  .closing {
+    padding: 48px 0 0;
+    border-top: 1px solid #d0d0d0;
+    margin-top: 72px;
+  }
+
+  .closing p {
+    font-size: 17px;
+    line-height: 1.7;
+    color: #333;
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 48px 20px 80px; }
+    .hero { padding: 56px 0 48px; }
+    .flow-node { font-size: 11px; padding: 8px 12px; }
+    .meta { gap: 20px; }
+
+    .decisions,
+    .decisions thead,
+    .decisions tbody,
+    .decisions tr,
+    .decisions th,
+    .decisions td { display: block; width: 100%; }
+    .decisions thead { display: none; }
+    .decisions tr {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      margin-bottom: 1px;
+      padding: 14px 16px;
+    }
+    .decisions td {
+      padding: 0;
+      border-bottom: none;
+      background: transparent;
+      width: 100%;
+    }
+    .decisions td:first-child {
+      margin-bottom: 6px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="label">Product Design &nbsp;·&nbsp; Design Tools &nbsp;·&nbsp; Figma Plugin</span>
+  <h1>Harris Profile<br>Figma Plugin</h1>
+  <p class="hero-desc">
+    A published Figma plugin that brings a rigorous concept evaluation method directly into the design workflow —
+    helping designers choose between competing ideas through structured, criteria-based scoring.
+  </p>
+  <div class="meta">
+    <div class="meta-item">
+      <span class="meta-key">Role</span>
+      <span class="meta-val">Lead Designer</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-key">Team</span>
+      <span class="meta-val">Designer · Developer · PM</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-key">Status</span>
+      <span class="meta-val">Published on Figma</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-key">Duration</span>
+      <span class="meta-val">3 Sprints · 6 Weeks</span>
+    </div>
+  </div>
+</div>
+
+<section>
+  <h2>Problem</h2>
+  <p>
+    Concept selection is one of the most consequential decisions in a design process — and one of the least structured.
+    Most teams rely on opinion, familiarity, or whoever speaks loudest in the room.
+    The Harris Profile Method provides a principled alternative: score multiple ideas against weighted criteria,
+    read the resulting pattern, and let the evidence speak.
+  </p>
+  <p>
+    The problem is friction. The method requires a physical chart, manual tabulation, and a shared space to work.
+    For a distributed team working inside Figma, that friction means the method simply doesn't get used.
+  </p>
+  <div class="statement">
+    A powerful evaluation method going unused is not a method problem. It's a workflow problem.
+  </div>
+</section>
+
+<section>
+  <h2>Hypothesis</h2>
+  <p>
+    If the Harris Profile lives inside the tool designers already use, the barrier disappears.
+    The method doesn't need to be simplified — it needs to be embedded.
+  </p>
+  <p>
+    The goal was not to digitize a worksheet. It was to make a rigorous decision-making framework
+    a natural part of how a design team evaluates concepts — without leaving Figma, without setup,
+    and with output that lands directly on the canvas.
+  </p>
+</section>
+
+<section>
+  <h2>How It Works</h2>
+  <p>
+    The plugin allows a designer to compare up to three concepts against up to seven criteria,
+    ranked in order of importance. Each concept is scored per criterion on a four-point scale:
+    +2 (strongly meets), +1 (partially meets), −1 (partially fails), −2 (strongly fails).
+  </p>
+
+  <div class="flow">
+    <div class="flow-node">Name 3 Concepts</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">Set & Rank Criteria</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">Score Each Concept</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">Read the Pattern</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">Insert to Canvas</div>
+  </div>
+
+  <p>
+    The result is a visual matrix where green density in the top rows — the highest-priority criteria —
+    reveals the strongest concept. Reordering criteria shifts the pattern in real time,
+    allowing teams to explore what the best choice looks like under different priorities.
+  </p>
+</section>
+
+<section>
+  <h2>Design Decisions</h2>
+  <table class="decisions">
+    <thead>
+      <tr>
+        <th>Decision</th>
+        <th>Rationale</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Four-point scale, no zero</td>
+        <td>Forces a directional stance on every criterion. Neutral scores obscure real preference and dilute the pattern.</td>
+      </tr>
+      <tr>
+        <td>Criteria ordered top-to-bottom by priority</td>
+        <td>The visual read relies on position — high-priority rows carry more visual weight, making the pattern meaningful at a glance.</td>
+      </tr>
+      <tr>
+        <td>Live reordering of criteria</td>
+        <td>Teams rarely agree on priorities upfront. Letting them rearrange and see the pattern shift turns the plugin into a discussion tool, not just a scoring form.</td>
+      </tr>
+      <tr>
+        <td>Clear Scores without clearing criteria</td>
+        <td>Preserves the evaluation framework across multiple rounds. Teams can re-score with new information without rebuilding from scratch.</td>
+      </tr>
+      <tr>
+        <td>Insert directly to Figma canvas</td>
+        <td>The output belongs in the design file, alongside the concepts it evaluates. Exporting to a separate document breaks the connection between decision and artifact.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>Key Interactions</h2>
+  <div class="scenarios">
+    <div class="scenario">
+      <div class="scenario-title">Scoring Interface</div>
+      <div class="scenario-desc">
+        Each criterion row presents four score options per concept. Selection is immediate and visual —
+        the color state of the cell updates as scores are entered, building the pattern progressively.
+      </div>
+    </div>
+    <div class="scenario">
+      <div class="scenario-title">Priority Reordering</div>
+      <div class="scenario-desc">
+        Criteria can be dragged to reorder. The resulting matrix updates in real time, letting teams
+        explore which concept wins under different priority configurations before committing.
+      </div>
+    </div>
+    <div class="scenario">
+      <div class="scenario-title">Canvas Insert</div>
+      <div class="scenario-desc">
+        One button pastes the completed Harris Profile table onto the active Figma canvas.
+        The output is a native Figma component — editable, annotatable, and version-controlled with the file.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Contribution</h2>
+  <ul class="contrib-list">
+    <li>Defined the product concept and translated the Harris Profile Method into a plugin interaction model</li>
+    <li>Designed the full plugin interface — scoring UI, criteria management, pattern visualization</li>
+    <li>Drove product decisions across three sprint cycles in collaboration with developer and PM</li>
+    <li>Authored plugin documentation and the step-by-step guide published on Figma</li>
+    <li>Directed visual assets produced with Openart.ai for the plugin listing</li>
+    <li>Led the plugin submission and publication process through the Figma plugin ecosystem</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Positioning</h2>
+  <p>
+    This project is about reducing the distance between method and practice.
+    Design methodology literature is full of rigorous evaluation frameworks that practitioners
+    rarely use — not because they lack value, but because they exist outside the tools and moments where decisions actually happen.
+  </p>
+  <p>
+    Embedding the Harris Profile into Figma doesn't simplify the method. It removes the overhead
+    that keeps structured evaluation from becoming a default practice.
+  </p>
+  <div class="tags">
+    <span class="tag">Product Design</span>
+    <span class="tag">Design Tools</span>
+    <span class="tag">Figma Plugin</span>
+    <span class="tag">Decision Frameworks</span>
+    <span class="tag">UX Design</span>
+    <span class="tag">Design Methods</span>
+  </div>
+</section>
+
+<div class="closing">
+  <p>
+    The plugin is live and publicly accessible on Figma Community.
+    Based on the Harris Profile Method — Harris, J.S. (1961) and Roozenburg & Eekels (1995).
+  </p>
+</div>
+
+</body>
+</html>
