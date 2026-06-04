@@ -301,11 +301,19 @@
     color: #333;
   }
 
+  @media (max-width: 380px) {
+    h1 { font-size: 20px; line-height: 1.2; }
+  }
+
   @media (max-width: 600px) {
-    body { padding: 48px 20px 80px; }
+    body { padding: 48px 20px 40px; }
     .hero { padding: 56px 0 48px; }
-    .flow-node { font-size: 11px; padding: 8px 12px; }
+    .flow-node { font-size: 11px; padding: 8px 10px; }
+    .flow-arrow { padding: 0 4px; font-size: 12px; }
     .meta { gap: 20px; }
+
+    .layer { flex-direction: column; gap: 6px; }
+    .layer-name { min-width: unset; }
 
     .decisions,
     .decisions thead,
@@ -326,9 +334,7 @@
       background: transparent;
       width: 100%;
     }
-    .decisions td:first-child {
-      margin-bottom: 6px;
-    }
+    .decisions td:first-child { width: 100%; margin-bottom: 6px; }
   }
 </style>
 </head>
@@ -518,6 +524,34 @@
     Based on the Harris Profile Method — Harris, J.S. (1961) and Roozenburg & Eekels (1995).
   </p>
 </div>
+
+
+<script>
+  function sendHeight() {
+    var h = Math.max(
+      document.body.scrollHeight,
+      document.body.offsetHeight,
+      document.documentElement.scrollHeight,
+      document.documentElement.offsetHeight
+    );
+    window.parent.postMessage({ type: 'iwResizeHeight', value: h }, '*');
+  }
+  function sendHeightRAF() {
+    requestAnimationFrame(function() { requestAnimationFrame(sendHeight); });
+  }
+  document.addEventListener('DOMContentLoaded', sendHeightRAF);
+  window.addEventListener('load', function() {
+    sendHeightRAF();
+    setTimeout(sendHeight, 200);
+    setTimeout(sendHeight, 600);
+    setTimeout(sendHeight, 1200);
+  });
+  window.addEventListener('resize', sendHeight);
+  new ResizeObserver(sendHeight).observe(document.body);
+  document.querySelectorAll('img').forEach(function(img) {
+    if (!img.complete) img.addEventListener('load', sendHeightRAF);
+  });
+</script>
 
 </body>
 </html>
